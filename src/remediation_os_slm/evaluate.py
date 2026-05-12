@@ -52,15 +52,7 @@ def compute_label_metrics(gold: list[str], pred: list[str]) -> dict[str, object]
     }
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate the Remediation OS mini model.")
-    parser.add_argument("--data", required=True, help="Path to labeled JSONL.")
-    parser.add_argument("--model", required=True, help="Path to model artifact.")
-    args = parser.parse_args()
-
-    rows = load_jsonl(args.data)
-    model = RemediationOSMiniModel.load(args.model)
-
+def evaluate_model(rows: list[dict[str, str]], model: RemediationOSMiniModel) -> dict[str, object]:
     gold_labels: list[str] = []
     pred_labels: list[str] = []
     gold_risk: list[str] = []
@@ -95,7 +87,7 @@ def main() -> None:
     for g, p in zip(gold_labels, pred_labels):
         confusion[g][p] += 1
 
-    report = {
+    return {
         "samples": total,
         "correct": correct,
         "accuracy": round(accuracy, 4),
@@ -105,7 +97,17 @@ def main() -> None:
         "metrics": compute_label_metrics(gold_labels, pred_labels),
         "confusion": {label: dict(counts) for label, counts in confusion.items()},
     }
-    print(json.dumps(report, indent=2))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Evaluate the Remediation OS mini model.")
+    parser.add_argument("--data", required=True, help="Path to labeled JSONL.")
+    parser.add_argument("--model", required=True, help="Path to model artifact.")
+    args = parser.parse_args()
+
+    rows = load_jsonl(args.data)
+    model = RemediationOSMiniModel.load(args.model)
+    print(json.dumps(evaluate_model(rows, model), indent=2))
 
 
 if __name__ == "__main__":

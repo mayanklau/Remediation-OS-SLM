@@ -9,6 +9,13 @@ dependencies = [
   "uvicorn>=0.30.0",
 ]
 
+[project.scripts]
+remediation-os-slm-train = "remediation_os_slm.train:main"
+remediation-os-slm-evaluate = "remediation_os_slm.evaluate:main"
+remediation-os-slm-infer = "remediation_os_slm.infer:main"
+remediation-os-slm-prepare = "remediation_os_slm.data_prep:main"
+remediation-os-slm-run = "remediation_os_slm.pipeline:main"
+
 [project.optional-dependencies]
 dev = [
   "httpx>=0.27.0",
